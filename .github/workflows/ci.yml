@@ -13,7 +13,12 @@ jobs:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      - name: 소스 내려받기 (이 저장소는 SHA-256 객체 형식이라 actions/checkout 을 쓸 수 없다)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "${{ github.api_url }}/repos/${{ github.repository }}/tarball/${{ github.sha }}" | tar xz --strip-components=1
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -28,7 +33,12 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: 소스 내려받기 (이 저장소는 SHA-256 객체 형식이라 actions/checkout 을 쓸 수 없다)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "${{ github.api_url }}/repos/${{ github.repository }}/tarball/${{ github.sha }}" | tar xz --strip-components=1
       - name: 목 전용 이미지 빌드 및 스모크
         run: |
           docker build -t maia-web:mock --build-arg INSTALL_MODEL=0 --build-arg DEFAULT_BACKEND=mock .
