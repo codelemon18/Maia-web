@@ -1,0 +1,22 @@
+# 내부망 전용 예시. 포트는 루프백(또는 내부 인터페이스)에만 게시한다. 0.0.0.0 으로 열지 말 것.
+# 사용: cp .env.example .env && (MAIA_AUTH_TOKEN 설정) && docker compose up --build
+services:
+  maia-web:
+    build: .
+    env_file: .env
+    environment:
+      MAIA_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - maia-models:/models
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  maia-models:

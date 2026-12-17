@@ -1,0 +1,5 @@
+# 서비스 런타임(목 모드 포함). 실제 Maia-3 추론은 requirements-model.txt 를 추가로 설치한다.
+fastapi>=0.110
+uvicorn>=0.27
+chess>=1.10,<2
+pydantic>=2.5
