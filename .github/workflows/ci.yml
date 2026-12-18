@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: 소스 내려받기 (이 저장소는 SHA-256 객체 형식이라 actions/checkout 을 쓸 수 없다)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "${{ github.api_url }}/repos/${{ github.repository }}/tarball/${{ github.sha }}" | tar xz --strip-components=1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pip install -e . --no-deps
+      - run: ruff check .
+      - name: pytest (mock 모드, 가중치 불필요)
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 소스 내려받기 (이 저장소는 SHA-256 객체 형식이라 actions/checkout 을 쓸 수 없다)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "${{ github.api_url }}/repos/${{ github.repository }}/tarball/${{ github.sha }}" | tar xz --strip-components=1
+      - name: 목 전용 이미지 빌드 및 스모크
+        run: |
+          docker build -t maia-web:mock --build-arg INSTALL_MODEL=0 --build-arg DEFAULT_BACKEND=mock .
+          docker run -d --name maia -e MAIA_AUTH_TOKEN=ci-token -p 127.0.0.1:8080:8080 maia-web:mock
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/healthz && break; sleep 1; done
+          curl -fs -H "Authorization: Bearer ci-token" http://127.0.0.1:8080/v1/meta
+          curl -fs -H "Authorization: Bearer ci-token" -H "Content-Type: application/json" \
+            -d '{"fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","eloSelf":1500,"eloOppo":1500,"topK":3}' \
+            http://127.0.0.1:8080/v1/policy
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/meta)" = "401"

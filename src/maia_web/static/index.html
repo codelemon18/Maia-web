@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maia-3 분석</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Maia-3 분석</h1>
+      <span class="badge" id="model-badge">모델 정보 없음</span>
+    </div>
+    <div class="auth">
+      <label for="token">공유 토큰</label>
+      <input id="token" type="password" autocomplete="off" placeholder="MAIA_AUTH_TOKEN">
+      <button type="button" id="token-save" class="secondary">적용</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel board-panel" aria-label="체스판">
+      <div class="board-wrap">
+        <div id="board" class="board" role="img" aria-label="체스판"></div>
+        <svg id="arrows" class="arrows" viewBox="0 0 80 80" aria-hidden="true"></svg>
+      </div>
+      <div class="board-meta">
+        <span id="turn-label" class="turn"></span>
+        <button type="button" id="flip" class="secondary">보드 뒤집기</button>
+      </div>
+    </section>
+
+    <section class="panel controls-panel" aria-label="입력">
+      <div class="field">
+        <label for="fen">FEN</label>
+        <textarea id="fen" rows="2" spellcheck="false"></textarea>
+        <div id="fen-error" class="error" role="alert"></div>
+        <div class="row">
+          <select id="preset" aria-label="예제 국면">
+            <option value="">예제 국면…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="elo-grid">
+        <div class="field">
+          <label for="elo-self">착수 측 Elo</label>
+          <input id="elo-self" type="number" step="10" value="1500">
+          <input id="elo-self-range" type="range" min="600" max="2600" step="50" value="1500" aria-label="착수 측 Elo 슬라이더">
+        </div>
+        <div class="field">
+          <label for="elo-oppo">상대 Elo</label>
+          <input id="elo-oppo" type="number" step="10" value="1500">
+          <input id="elo-oppo-range" type="range" min="600" max="2600" step="50" value="1500" aria-label="상대 Elo 슬라이더">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="elo-link"> 양측 Elo 동일하게 유지</label>
+      <div id="elo-note" class="note"></div>
+
+      <div class="options">
+        <div class="field">
+          <label for="topk">표시할 수</label>
+          <select id="topk">
+            <option value="5">상위 5</option>
+            <option value="10">상위 10</option>
+            <option value="15" selected>상위 15</option>
+            <option value="30">상위 30</option>
+            <option value="">전체</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="temperature">온도 <output id="temperature-out">1.0</output></label>
+          <input id="temperature" type="range" min="0" max="2" step="0.1" value="1">
+        </div>
+        <label class="check"><input type="checkbox" id="show-arrows" checked> 화살표</label>
+        <label class="check"><input type="checkbox" id="auto" checked> 자동 분석</label>
+      </div>
+
+      <button type="button" id="analyze" class="primary">분석</button>
+      <div id="status" class="status" role="status"></div>
+    </section>
+
+    <section class="panel result-panel" aria-label="결과">
+      <div class="result-head">
+        <h2>합법수별 확률</h2>
+        <div id="summary" class="summary"></div>
+      </div>
+      <ol id="moves" class="moves"></ol>
+      <p id="empty" class="empty">분석을 실행하면 합법수별 확률 분포가 여기에 표시됩니다.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Maia-3 분석 웹 서비스 · 내부망 전용 · GNU AGPL-3.0</span>
+    <a href="/source" target="_blank" rel="noopener">소스 코드</a>
+    <span id="license-note"></span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

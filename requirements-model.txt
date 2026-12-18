@@ -1,0 +1,9 @@
+# 실제 Maia-3 추론용. CPU 전용이면 먼저
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# 로 설치한 뒤 이 파일을 설치하면 CUDA 휠을 내려받지 않는다.
+-r requirements.txt
+torch
+huggingface-hub>=0.23
+numpy
+# Maia-3 공식 추론 코드(AGPL-3.0). 재현 가능하도록 커밋에 고정한다.
+maia3 @ https://github.com/CSSLab/maia3/archive/1e13597c42d4858b7cfd7cfdae01e297263364b2.tar.gz
