@@ -1,20 +1,32 @@
-# maia-web — Maia-3 분석 웹 서비스
+# maia-web — Maia-2 분석 웹 서비스
 
-[Maia-3](https://github.com/CSSLab/maia3)(Chessformer, 인간 수 예측 모델)를 HTTP API 와 분석 화면으로 감싼 **내부망 전용** 서비스입니다.
-[체스 육성 시뮬레이션 모듈](https://github.com/codelemon18/chess)이 인간 확률 모델로 Maia-3 를 쓰되, Maia-3 코드가 AGPL-3.0 이므로
-이 저장소로 분리해 **내부망 HTTP 로만** 호출하는 구조입니다. AGPL 소스는 이 저장소만 공개합니다.
+[Maia-2](https://github.com/CSSLab/maia2)(NeurIPS 2024, 기력 인식 인간 수 예측 모델)를 HTTP API 와 분석 화면으로 감싼 **내부망 전용** 서비스입니다.
+[체스 육성 시뮬레이션 모듈](https://github.com/codelemon18/chess)이 인간 확률 모델로 이 서비스를 쓰며, 호출은 **내부망 HTTP** 로만 합니다.
 
-- 입력: FEN + 착수 측/상대 Elo(연속값) → 출력: **합법수별 확률 분포**(+ 기대 점수)
-- 모델: Maia-3 5M / 23M / 79M 중 설정으로 선택. 가중치는 저장소에 없고 실행 시 다운로드하거나 경로로 지정
+- 입력: FEN + 착수 측/상대 Elo → 출력: **합법수별 확률 분포**(+ 기대 점수)
+- 모델: Maia-2 Rapid / Blitz 중 설정으로 선택. 가중치는 저장소에 없고 실행 시 공식 배포본을 내려받거나 경로로 지정
 - 가중치 없이 돌아가는 **결정적 목(mock) 모드** 제공 — 단위 테스트와 CI 에서 사용
 - 분석 화면: 보드 표시, 양측 Elo 입력, 확률 막대 + 보드 화살표
 
-> **라이선스 요약**: 이 저장소의 코드는 **GNU AGPL-3.0** 입니다(`LICENSE`). Maia-3 **가중치의 라이선스는 불명확**합니다(아래 참조).
+> **라이선스 요약**: 이 저장소의 코드는 **GNU AGPL-3.0** 입니다(`LICENSE`).
+> Maia-2 **코드와 배포 가중치는 MIT** 입니다(아래 참조).
 > 인터넷에 직접 노출하지 마십시오(아래 "내부망 운영").
+
+## 현재 모델
+
+| 항목 | 값 |
+|---|---|
+| 모델 | Maia-2. 공식 배포 가중치 `rapid_model.pt`(기본) 또는 `blitz_model.pt` |
+| 패키지 | `maia2` 0.11.0 (`pip`, https://github.com/CSSLab/maia2) |
+| 코드 라이선스 | MIT |
+| 가중치 라이선스 | MIT (`rapid_model.pt`, `blitz_model.pt`). 상업적 이용 허용. 재배포 시 저작권 고지와 라이선스 문구 유지 |
+| 지원 레이팅 | 입력 Elo 를 11개 범주로 매핑: `<1100`, `1100-1199`, …, `1900-1999`, `>=2000`. 세분 구간은 **1100–1999**. 1100 미만은 한 범주, 2000 이상은 한 범주 |
+
+이전 기본값이던 Maia-3(코드 AGPL-3.0, 가중치 라이선스 불명확)는 이 서비스에서 제거했습니다.
 
 ## 빠른 시작
 
-요구 사항: Python 3.10+.
+요구 사항: Python 3.10–3.12 (Maia-2 0.11.0 지원 범위).
 
 ### 1) 가중치 없이 (목 모드)
 
@@ -27,23 +39,23 @@ MAIA_BACKEND=mock python -m maia_web
 ```
 
 목 모드는 같은 입력에 항상 같은 분포를 내며(SHA-256 기반, 플랫폼 무관) Elo 가 높을수록 분포가 날카로워집니다.
-**실제 Maia-3 의 품질을 흉내 내지 않습니다.** `/v1/meta` 의 `backend` 가 `mock` 으로 표시됩니다.
+**실제 Maia-2 의 품질을 흉내 내지 않습니다.** `/v1/meta` 의 `backend` 가 `mock` 으로 표시됩니다.
 
-### 2) 실제 Maia-3 추론
+### 2) 실제 Maia-2 추론
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # GPU 면 일반 torch
+pip install 'torch>=2.8.0,<2.9' --index-url https://download.pytorch.org/whl/cpu   # GPU 면 일반 torch
 pip install -r requirements-model.txt
 pip install -e .
 export MAIA_AUTH_TOKEN=...
-MAIA_BACKEND=maia3 MAIA_MODEL=5m python -m maia_web
+MAIA_BACKEND=maia2 MAIA_MODEL=rapid python -m maia_web
 ```
 
-처음 시작할 때 Hugging Face 에서 체크포인트(`UofTCSSLab/Maia3-5M` 등)를 내려받아 캐시합니다(5M 은 수십 MB 수준, 79M 은 수백 MB).
-이미 받아 둔 파일을 쓰려면 `MAIA_CHECKPOINT_PATH=/path/to/maia3-5m.pt`, 외부 접속이 막힌 환경이면 `MAIA_OFFLINE=1`(캐시만 사용)을 지정합니다.
+처음 시작할 때 공식 Google Drive 배포본(`rapid_model.pt` 또는 `blitz_model.pt`)을 내려받아 SHA-256 을 검증한 뒤 캐시합니다.
+이미 받아 둔 파일을 쓰려면 `MAIA_CHECKPOINT_PATH=/path/to/rapid_model.pt`, 외부 접속이 막힌 환경이면 `MAIA_OFFLINE=1`(캐시만 사용)을 지정합니다.
 모델은 백그라운드로 로드되며 로드 전에는 `/healthz` 가 `503` 입니다.
 
-`maia3` 패키지는 `requirements-model.txt` 에서 **특정 커밋으로 고정**한 공식 저장소(AGPL-3.0) 아카이브를 설치합니다.
+`maia2` 패키지는 `requirements-model.txt` 에서 **0.11.0 으로 고정**합니다.
 토큰화·모델 구조·체크포인트 형식을 직접 재구현하지 않고 공식 코드를 그대로 씁니다.
 
 ## 설정(환경 변수)
@@ -52,15 +64,14 @@ MAIA_BACKEND=maia3 MAIA_MODEL=5m python -m maia_web
 |---|---|---|
 | `MAIA_AUTH_TOKEN` | (필수) | 공유 토큰. `Authorization: Bearer <token>` |
 | `MAIA_ALLOW_NO_AUTH` | `0` | `1` 이면 토큰 없이 실행(**로컬 개발 전용**). 둘 다 없으면 서버가 시작하지 않음 |
-| `MAIA_BACKEND` | `maia3` | `maia3`(실제) \| `mock` |
-| `MAIA_MODEL` | `5m` | `5m` \| `23m` \| `79m` |
-| `MAIA_CHECKPOINT_PATH` | – | 로컬 `.pt` 경로. 지정하면 다운로드하지 않음(모델 크기 설정은 구조 선택에 계속 쓰임) |
-| `MAIA_CACHE_DIR` | HF 기본 캐시 | 다운로드 캐시 위치(Docker 는 `/models`) |
-| `MAIA_HF_REVISION` | – | HF 리비전(커밋) 고정 |
-| `MAIA_OFFLINE` | `0` | `1` 이면 HF 접속 없이 캐시만 사용 |
+| `MAIA_BACKEND` | `maia2` | `maia2`(실제) \| `mock` |
+| `MAIA_MODEL` | `rapid` | `rapid` \| `blitz` |
+| `MAIA_CHECKPOINT_PATH` | – | 로컬 `.pt` 경로. 지정하면 다운로드하지 않음 |
+| `MAIA_CACHE_DIR` | `./maia2_models` | 다운로드 캐시 위치(Docker 는 `/models`) |
+| `MAIA_OFFLINE` | `0` | `1` 이면 네트워크 없이 캐시만 사용 |
 | `MAIA_DEVICE` | `auto` | `auto` \| `cpu` \| `cuda` |
 | `MAIA_ELO_POLICY` | `clamp` | 범위 밖 Elo: `clamp`(자름) \| `reject`(422) |
-| `MAIA_ELO_MIN` / `MAIA_ELO_MAX` | `600` / `2600` | 지원 Elo 구간 |
+| `MAIA_ELO_MIN` / `MAIA_ELO_MAX` | `600` / `2600` | 서비스가 받는 Elo 구간. 모델 범주 매핑은 아래 Elo 처리 참고 |
 | `MAIA_LOAD_ON_STARTUP` | `1` | `0` 이면 첫 요청 때 로드 |
 | `MAIA_SOURCE_URL` | `https://github.com/codelemon18/maia-web` | AGPL §13 소스 안내 위치(`/source`, `/v1/meta`) |
 | `MAIA_HOST` / `MAIA_PORT` | `127.0.0.1` / `8080` | 바인딩. 컨테이너 이미지는 `0.0.0.0` |
@@ -69,7 +80,7 @@ MAIA_BACKEND=maia3 MAIA_MODEL=5m python -m maia_web
 
 ## API 계약
 
-[체스 저장소](https://github.com/codelemon18/chess)의 `docs/maia3-service-api.md`(PR #5 브랜치 `cursor/selectmove-knobs-7321`)와 일치시켰습니다.
+[체스 저장소](https://github.com/codelemon18/chess)의 기존 HTTP 계약과 경로·필드를 유지합니다.
 전송은 JSON/UTF-8, 오류 본문은 `{"error": "<메시지>"}` 입니다.
 
 ### `GET /healthz` (인증 없음)
@@ -77,9 +88,9 @@ MAIA_BACKEND=maia3 MAIA_MODEL=5m python -m maia_web
 
 ### `GET /v1/meta`
 ```json
-{"model":"maia3-5m","version":"<체크포인트 커밋>","eloMin":600,"eloMax":2600,
- "license":{"code":"AGPL-3.0","weights":"unknown","note":"...","source":"https://github.com/codelemon18/maia-web"},
- "backend":"maia3","eloPolicy":"clamp"}
+{"model":"maia2-rapid","version":"<가중치 SHA-256 앞 12자리>","eloMin":600,"eloMax":2600,
+ "license":{"code":"AGPL-3.0","weights":"MIT","note":"...","source":"https://github.com/codelemon18/maia-web"},
+ "backend":"maia2","eloPolicy":"clamp"}
 ```
 
 ### `POST /v1/policy`
@@ -94,7 +105,7 @@ curl -s -H "Authorization: Bearer $MAIA_AUTH_TOKEN" -H 'Content-Type: applicatio
 - 합법수만 반환하고(백엔드 출력은 서비스가 한 번 더 걸러 냄) 합이 1 이 되도록 정규화합니다. `moves` 는 확률 내림차순.
 - `topK` 는 정규화 후 상위 k 만 자르므로 합이 ≤ 1 입니다(재정규화 없음).
 - `temperature`: 소프트맥스 온도(기본 1, 범위 0~10). `0` 은 argmax(동률이면 균등 분할).
-- `value`: 착수 측 기대 점수 −1..1 = P(승) − P(패) (Maia-3 value head 의 [패, 무, 승] 소프트맥스).
+- `value`: 착수 측 기대 점수 −1..1. Maia-2 값 헤드를 공식 추론과 같이 `[0,1]` 기대 점수로 옮긴 뒤 `2 * 기대점수 − 1` 로 변환합니다.
 
 | 상태 | 의미 |
 |---|---|
@@ -109,13 +120,20 @@ curl -s -H "Authorization: Bearer $MAIA_AUTH_TOKEN" -H 'Content-Type: applicatio
 
 ### Elo 처리
 `eloSelf`/`eloOppo` 는 `[eloMin, eloMax]`(기본 600~2600)로 **클램프**한 뒤 모델에 넣습니다(기본 `clamp`).
-계약 문서의 422 동작이 필요하면 `MAIA_ELO_POLICY=reject` 로 바꿉니다. 체스 저장소의 클라이언트는 보내기 전에 직접 클램프하므로 두 모드 모두 호환됩니다.
-참고: Maia-3 모델 자체는 0~5000 입력을 받지만 학습 샘플링 구간이 600~2600 이라 그 밖은 외삽 영역입니다
-(조사: `maia-rating-support.md`).
+계약의 422 동작이 필요하면 `MAIA_ELO_POLICY=reject` 로 바꿉니다.
 
-### 입력 이력 한계
-API 입력은 FEN 한 장이므로 모델이 보는 최근 8수 이력은 현재 국면을 반복해 채웁니다(공식 UCI 엔진의 기본 모드와 동일).
-`--use-uci-history` 로 실제 이력을 넣는 방식보다 정확도가 다소 낮을 수 있습니다.
+Maia-2 공식 코드는 클램프된 Elo 를 다시 범주로 나눕니다.
+
+- Elo `< 1100` → `<1100`
+- `1100–1199`, `1200–1299`, …, `1900–1999`
+- Elo `>= 2000` → `>=2000`
+
+따라서 600 과 900 은 같은 예측을 내고, 2200 과 2600 도 같은 예측을 냅니다. 기본 구간 600~2600 은 이 양끝 범주를 포함합니다.
+
+### 입력 이력
+Maia-2 는 현재 국면(FEN)만 봅니다. 직전 수 이력은 쓰지 않습니다.
+흑 차례이면 공식 추론과 같이 보드를 미러한 뒤 수를 원래 좌표로 되돌립니다.
+앙파상 칸은 요청 FEN 에 적힌 값을 유지합니다.
 
 ## 분석 화면
 
@@ -152,7 +170,7 @@ docker run -d --name maia-web --env-file .env -p 127.0.0.1:8080:8080 -v maia-mod
 ```bash
 pip install -r requirements-dev.txt && pip install -e . --no-deps
 pytest -q                                   # 목 모드, 가중치 불필요 (CI 에서 실행)
-MAIA_RUN_REAL_MODEL=1 MAIA_MODEL=5m pytest -q -m real_model   # 선택: 실제 가중치 스모크
+MAIA_RUN_REAL_MODEL=1 MAIA_MODEL=rapid pytest -q -m real_model   # 선택: 실제 가중치 스모크
 ruff check .
 ```
 
@@ -167,7 +185,7 @@ src/maia_web/
   elo.py            Elo 구간 클램프
   config.py         환경 변수 설정
   backends/mock.py  결정적 목 백엔드
-  backends/maia3.py 공식 maia3 패키지로 추론(FEN → 토큰 → 로짓 → 착수 측 기준 합법수)
+  backends/maia2.py 공식 maia2 패키지로 추론(FEN → 미러/범주 Elo → 로짓 → 착수 측 기준 합법수)
   static/           분석 화면(HTML/JS/CSS, 의존성 없음)
 tests/              정책/Elo/목/API/설정 테스트 (+ 선택적 실모델 스모크)
 ```
@@ -175,22 +193,24 @@ tests/              정책/Elo/목/API/설정 테스트 (+ 선택적 실모델 �
 ## 라이선스와 소스 공개
 
 ### 이 저장소: AGPL-3.0
-전체 조항은 [`LICENSE`](LICENSE)(GNU Affero General Public License v3). 이 서비스는 AGPL-3.0 인 Maia-3 추론 코드(`maia3`)를 불러 쓰므로
-이 저장소 전체를 AGPL-3.0 으로 공개하는 방식으로 의무를 맞춥니다. 체스 육성 시뮬레이션 저장소는 이 서비스와 **네트워크(HTTP)로만** 통신하며 코드를 포함·링크하지 않습니다.
+전체 조항은 [`LICENSE`](LICENSE)(GNU Affero General Public License v3). 이 저장소 코드는 AGPL-3.0 으로 공개합니다.
+체스 육성 시뮬레이션 저장소는 이 서비스와 **네트워크(HTTP)로만** 통신하며 코드를 포함·링크하지 않습니다.
 
 ### 소스 공개 방법 (AGPL-3.0 §13)
 AGPL 은 서비스를 네트워크로 이용하는 사용자에게 **실행 중인 버전의 대응 소스**를 받을 기회를 주라고 요구합니다. 이 서비스는 다음을 제공합니다.
 
 - 화면 하단 "소스 코드" 링크와 `GET /source`(302)가 `MAIA_SOURCE_URL` 로 이동하고, `/v1/meta` 의 `license.source` 에도 같은 값이 있습니다.
 - **수정했다면** `MAIA_SOURCE_URL` 을 수정본이 올라간 저장소(포크)와 해당 커밋/태그로 바꾸세요.
-- Docker 이미지를 배포(전달)하면 이미지 안 `/usr/share/doc/maia-web/LICENSE` 와 라벨(`org.opencontainers.image.source`)로 소스 위치를 알립니다. 이미지에 들어간 `maia3` 는 고정 커밋(`requirements-model.txt`)의 AGPL 소스입니다.
-- 이 저장소는 현재 **비공개**입니다. 서비스 사용자가 이 저장소에 접근할 수 있어야 §13 을 충족하므로, 사용자가 조직 밖에 있다면 저장소를 공개하거나 사용자에게 열람 권한을 주세요. 조직 내부 사용자만 쓰는 경우의 해석은 법무 확인을 권장합니다(이 문서는 법률 자문이 아닙니다).
+- Docker 이미지를 배포(전달)하면 이미지 안 `/usr/share/doc/maia-web/LICENSE` 와 라벨(`org.opencontainers.image.source`)로 소스 위치를 알립니다.
+- 서비스 사용자가 이 저장소에 접근할 수 있어야 §13 을 충족합니다. 사용자가 조직 밖에 있다면 저장소를 공개하거나 사용자에게 열람 권한을 주세요. 조직 내부 사용자만 쓰는 경우의 해석은 법무 확인을 권장합니다(이 문서는 법률 자문이 아닙니다).
 
-### Maia-3 가중치: 라이선스 불확실
-- `UofTCSSLab/Maia3-{5M,23M,79M}` 의 Hugging Face 모델 카드는 "CC BY 4.0 (paper); see repo for code/weights license" 로만 적혀 있어 **가중치 자체에 적용되는 라이선스가 명확하지 않습니다**(Maia3 저장소의 AGPL-3.0 이 가중치까지 포함하는지도 불명).
-- 따라서 가중치는 이 저장소에 **포함·재배포하지 않고**, 사용자가 각자 환경에서 Hugging Face 에서 내려받도록 합니다. Docker 이미지에도 넣지 않습니다.
-- 상업적 이용이나 서비스 외부 제공 전에는 UofTCSSLab 에 가중치 라이선스를 확인하세요. `/v1/meta` 의 `license.weights` 는 `unknown` 으로 표기됩니다.
-- 논문 인용: Monroe et al., *Chessformer: A Unified Architecture for Chess Modeling*, ICLR 2026 (arXiv:2605.19091).
+### Maia-2: MIT
+- 공식 저장소 README: Maia-2 **코드와 배포 가중치**(`rapid_model.pt`, `blitz_model.pt`)는 [MIT License](https://github.com/CSSLab/maia2/blob/main/LICENSE) 입니다.
+- 상업적 이용이 허용됩니다. 자체 서버에서 실행하거나, 가중치 또는 변환본(예: ONNX)을 애플리케이션에 포함할 수 있습니다.
+- 코드나 가중치를 재배포하면 저작권 고지와 라이선스 문구를 유지해야 합니다. 논문 인용은 권장이나 필수는 아닙니다.
+- 가중치는 이 저장소에 **포함·재배포하지 않고**, 실행 시 공식 배포본을 내려받거나 운영자가 지정한 경로에서 읽습니다. Docker 이미지에도 넣지 않습니다.
+- `/v1/meta` 의 `license.weights` 는 `MIT` 로 표기됩니다.
+- 논문 인용: Tang et al., *Maia-2: A Unified Model for Human-AI Alignment in Chess*, NeurIPS 2024 (arXiv:2409.20553).
 
 ### 목 모드와 라이선스
-목 백엔드는 가중치도 Maia-3 코드도 사용하지 않지만(순수 `python-chess` + 해시), 같은 저장소의 일부이므로 AGPL-3.0 아래 배포됩니다.
+목 백엔드는 가중치도 Maia-2 코드도 사용하지 않지만(순수 `python-chess` + 해시), 같은 저장소의 일부이므로 AGPL-3.0 아래 배포됩니다.

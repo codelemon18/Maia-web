@@ -1,7 +1,7 @@
 """가중치 없이 동작하는 결정적 목 백엔드.
 
 같은 (FEN, Elo) 입력에는 프로세스·플랫폼과 무관하게 항상 같은 분포를 낸다(SHA-256 기반).
-실제 Maia-3 의 품질을 흉내내지는 않는다. 통신 계약·UI·CI 검증용이며, Elo 가 높을수록 분포가 날카로워지는
+실제 Maia-2 의 품질을 흉내내지는 않는다. 통신 계약·UI·CI 검증용이며, Elo 가 높을수록 분포가 날카로워지는
 정도의 단조 성질만 가진다.
 """
 
@@ -37,13 +37,13 @@ def _material_balance(board: chess.Board) -> float:
 
 
 class MockBackend:
-    def __init__(self, model_name: str = "maia3-mock") -> None:
+    def __init__(self, model_name: str = "maia2-mock") -> None:
         self.info = BackendInfo(
             model=model_name,
             version="mock-1",
             backend="mock",
             weights_license="n/a (mock: 가중치 없음)",
-            note="결정적 목 백엔드입니다. 실제 Maia-3 추론이 아닙니다.",
+            note="결정적 목 백엔드입니다. 실제 Maia-2 추론이 아닙니다.",
         )
 
     def load(self) -> None:
@@ -77,4 +77,3 @@ class MockBackend:
 
         value = math.tanh(0.15 * _material_balance(board) + (elo_self - elo_oppo) / 4000.0)
         return RawPolicy(logits=logits, value=value)
-

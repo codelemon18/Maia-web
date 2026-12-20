@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "maia-web"
 version = "0.1.0"
-description = "Maia-3 분석 웹 서비스 (내부망 전용 HTTP API + 분석 화면)"
+description = "Maia-2 분석 웹 서비스 (내부망 전용 HTTP API + 분석 화면)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "AGPL-3.0-only" }
@@ -18,9 +18,8 @@ dependencies = [
 
 [project.optional-dependencies]
 model = [
-  "torch",
-  "huggingface-hub>=0.23",
-  "numpy",
+  "torch>=2.8.0,<2.9",
+  "maia2==0.11.0",
 ]
 dev = [
   "pytest>=8",

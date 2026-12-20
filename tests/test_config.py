@@ -18,14 +18,14 @@ def test_env_parsing():
         {
             "MAIA_AUTH_TOKEN": "secret",
             "MAIA_BACKEND": "MOCK",
-            "MAIA_MODEL": "79M",
+            "MAIA_MODEL": "BLITZ",
             "MAIA_ELO_POLICY": "reject",
             "MAIA_PORT": "9000",
             "MAIA_OFFLINE": "true",
             "MAIA_CACHE_DIR": "/models",
         }
     )
-    assert settings.backend == "mock" and settings.model_size == "79m"
+    assert settings.backend == "mock" and settings.model_size == "blitz"
     assert settings.elo_policy == "reject" and settings.port == 9000
     assert settings.offline and settings.cache_dir == "/models"
     assert settings.host == "127.0.0.1"
@@ -36,7 +36,8 @@ def test_env_parsing():
     "env",
     [
         {"MAIA_BACKEND": "gpt"},
-        {"MAIA_MODEL": "1b"},
+        {"MAIA_MODEL": "5m"},
+        {"MAIA_BACKEND": "maia3"},
         {"MAIA_ELO_POLICY": "ignore"},
         {"MAIA_DEVICE": "tpu"},
         {"MAIA_ELO_MIN": "2600", "MAIA_ELO_MAX": "600"},

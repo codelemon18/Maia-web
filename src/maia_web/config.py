@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from .elo import DEFAULT_ELO_MAX, DEFAULT_ELO_MIN, EloRange
 
 DEFAULT_SOURCE_URL = "https://github.com/codelemon18/maia-web"
-MODEL_CHOICES = ("5m", "23m", "79m")
-BACKEND_CHOICES = ("maia3", "mock")
+MODEL_CHOICES = ("rapid", "blitz")
+BACKEND_CHOICES = ("maia2", "mock")
 ELO_POLICY_CHOICES = ("clamp", "reject")
 
 
@@ -26,8 +26,8 @@ def _truthy(value: str | None, default: bool = False) -> bool:
 
 @dataclass(frozen=True)
 class Settings:
-    backend: str = "maia3"
-    model_size: str = "5m"
+    backend: str = "maia2"
+    model_size: str = "rapid"
     checkpoint_path: str | None = None
     cache_dir: str | None = None
     hf_revision: str | None = None
@@ -78,8 +78,8 @@ class Settings:
 
         try:
             settings = cls(
-                backend=(get("BACKEND") or "maia3").lower(),
-                model_size=(get("MODEL") or "5m").lower(),
+                backend=(get("BACKEND") or "maia2").lower(),
+                model_size=(get("MODEL") or "rapid").lower(),
                 checkpoint_path=get("CHECKPOINT_PATH"),
                 cache_dir=get("CACHE_DIR"),
                 hf_revision=get("HF_REVISION"),
