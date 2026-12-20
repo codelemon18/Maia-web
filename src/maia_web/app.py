@@ -88,7 +88,7 @@ def create_app(settings: Settings | None = None, backend: PolicyBackend | None =
         yield
 
     app = FastAPI(
-        title="Maia-3 분석 웹 서비스",
+        title="Maia-2 분석 웹 서비스",
         version=__version__,
         description="내부망 전용. AGPL-3.0. 소스: " + settings.source_url,
         lifespan=lifespan,

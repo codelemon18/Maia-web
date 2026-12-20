@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Maia-3 분석 웹 서비스 이미지. 가중치는 이미지에 넣지 않는다(/models 볼륨 또는 첫 실행 시 다운로드).
+# Maia-2 분석 웹 서비스 이미지. 가중치는 이미지에 넣지 않는다(/models 볼륨 또는 첫 실행 시 다운로드).
 #
 #   실제 추론(CPU torch):  docker build -t maia-web .
 #   목 전용(가볍게):       docker build -t maia-web:mock --build-arg INSTALL_MODEL=0 --build-arg DEFAULT_BACKEND=mock .
@@ -16,7 +16,7 @@ WORKDIR /build
 COPY requirements.txt requirements-model.txt ./
 RUN pip install -r requirements.txt
 RUN if [ "$INSTALL_MODEL" = "1" ]; then \
-      pip install torch --index-url https://download.pytorch.org/whl/cpu \
+      pip install 'torch>=2.8.0,<2.9' --index-url https://download.pytorch.org/whl/cpu \
       && pip install -r requirements-model.txt; \
     fi
 COPY pyproject.toml README.md LICENSE ./
@@ -24,9 +24,9 @@ COPY src ./src
 RUN pip install --no-deps .
 
 FROM python:3.12-slim
-ARG DEFAULT_BACKEND=maia3
+ARG DEFAULT_BACKEND=maia2
 LABEL org.opencontainers.image.title="maia-web" \
-      org.opencontainers.image.description="Maia-3 analysis web service (internal network only)" \
+      org.opencontainers.image.description="Maia-2 analysis web service (internal network only)" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.source="https://github.com/codelemon18/maia-web"
 COPY --from=builder /opt/venv /opt/venv

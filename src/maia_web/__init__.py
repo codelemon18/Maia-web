@@ -1,4 +1,4 @@
-"""Maia-3 분석 웹 서비스 (내부망 전용 HTTP 서비스).
+"""Maia-2 분석 웹 서비스 (내부망 전용 HTTP 서비스).
 
 Copyright (C) 2026 codelemon18
 

@@ -170,7 +170,7 @@ def test_error_bodies_use_error_key(client):
 
 def test_ui_and_source_redirect(anonymous_client):
     page = anonymous_client.get("/")
-    assert page.status_code == 200 and "Maia-3" in page.text
+    assert page.status_code == 200 and "Maia-2" in page.text
     assert anonymous_client.get("/static/app.js").status_code == 200
     redirect = anonymous_client.get("/source", follow_redirects=False)
     assert redirect.status_code == 302

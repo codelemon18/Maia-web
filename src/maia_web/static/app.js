@@ -284,7 +284,7 @@ function updateEloNote() {
   note.classList.toggle("warn", outside);
   note.textContent = outside
     ? `${lo}~${hi} 밖의 값은 서버에서 이 범위로 잘립니다 (학습 구간 바깥).`
-    : `Maia-3 학습 구간: ${lo}~${hi}`;
+    : `Maia-2 Elo 입력: ${lo}~${hi} (모델은 <1100, 1100–1999, ≥2000 범주로 구분)`;
 }
 
 async function analyze() {
